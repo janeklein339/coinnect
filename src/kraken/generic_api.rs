@@ -16,19 +16,19 @@ use helpers;
 
 impl ExchangeApi for KrakenApi {
     fn ticker(&mut self, pair: Pair) -> Result<Ticker, Error> {
-        let pair_name = utils::get_pair_string(&pair);
-        if pair_name.is_none() {
-            return Err(Error::PairUnsupported);
+        let pair_name = match utils::get_pair_string(&pair) {
+            Some(name) => name,
+            None => return Err(Error::PairUnsupported),
         };
-        let pair_name = pair_name.unwrap();
+
         let raw_response = self.get_ticker_information(&pair_name)?;
 
         let result = utils::parse_result(raw_response)?;
 
-        let price = result[pair_name.as_str()]["c"][0].as_str().unwrap().parse::<f64>().unwrap();
-        let ask = result[pair_name.as_str()]["a"][0].as_str().unwrap().parse::<f64>().unwrap();
-        let bid = result[pair_name.as_str()]["b"][0].as_str().unwrap().parse::<f64>().unwrap();
-        let vol = result[pair_name.as_str()]["v"][1].as_str().unwrap().parse::<f64>().unwrap();
+        let price = result[*pair_name]["c"][0].as_str().unwrap().parse::<f64>().unwrap();
+        let ask = result[*pair_name]["a"][0].as_str().unwrap().parse::<f64>().unwrap();
+        let bid = result[*pair_name]["b"][0].as_str().unwrap().parse::<f64>().unwrap();
+        let vol = result[*pair_name]["v"][1].as_str().unwrap().parse::<f64>().unwrap();
 
         Ok(Ticker {
             timestamp: helpers::get_unix_timestamp_ms(),
